@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MAPF — демонстрация ЛР 5–6</title>
+<style>
+body{font:16px system-ui;max-width:850px;margin:32px auto;padding:0 16px;background:#f2f4f6;color:#172334}h1{font-size:30px}section{background:white;border-radius:14px;padding:18px;margin:16px 0}button,select{padding:9px 13px;border:0;border-radius:8px;margin:4px;background:#e5edf1;cursor:pointer}#grid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;max-width:360px;margin:18px 0}.cell{aspect-ratio:1;background:#e8edf2;border-radius:8px;display:grid;place-items:center;position:relative}.wall{background:#26384b}.agent{font-weight:bold;color:white;border-radius:50%;padding:8px}.a{background:#2463a5}.b{background:#b54c24}.c{background:#148064}small{color:#536579}
+</style>
+<h1>MAPF: как провести трёх агентов без столкновений?</h1>
+<p>Клетки с препятствиями образуют сетку. За такт агент может перейти в соседнюю клетку или подождать. Совпадение клеток и встречный обмен запрещены; на цели агент остаётся.</p>
+<section><h2>Карта №150</h2><p>Выбери вариант маршрутов и переключай такты.</p>
+<select id="plan"><option value="best">Совместный поиск DP — (3, 7, 2)</option><option value="one">Одна замена — (4, 9, 1)</option><option value="pp">Приоритетный план PP — M = 5</option></select>
+<div id="grid"></div>
+<button id="prev">← Назад</button><button id="next">Вперёд →</button><p id="step"></p><small>A, B, C — агенты; цифры — номера клеток.</small></section>
+<section><h2>Сравнение методов</h2>
+<p><b>ЛР5:</b> PP — 125 решённых задач, Beam 8 — 144, DP — 149. Оптимум M получен соответственно в 110, 143 и 149 случаях.</p>
+<p><b>ЛР6:</b> полный Парето-фронт восстановлен: PP × 6 — в 141 случае, Beam 8 — в 137, DP — в 149.</p>
+<p>Эксперимент: 160 синтетических карт 3×4, три агента, T=7, seed=44. Подробности — в README.md.</p></section>
+<script>
+const maps={best:[[10,6,2,2],[9,10,6,6],[5,9,10,11]],one:[[10,9,5,1,2],[9,5,6,6,6],[5,6,10,11,11]],pp:[[10,6,2],[9,5,6],[5,1,5,9,10,11]]};
+const rows=['...#','...#','....'];let t=0;
+function draw(){const paths=maps[document.querySelector('#plan').value],max=Math.max(...paths.map(p=>p.length-1));t=Math.max(0,Math.min(t,max));document.querySelector('#grid').innerHTML=rows.join('').split('').map((v,i)=>{if(v==='#')return '<div class="cell wall"></div>';let k=paths.findIndex(p=>p[Math.min(t,p.length-1)]===i);return '<div class="cell">'+i+(k<0?'':'<span class="agent '+['a','b','c'][k]+'">'+['A','B','C'][k]+'</span>')+'</div>'}).join('');document.querySelector('#step').textContent='Такт '+t+' из '+max;}
+document.querySelector('#plan').onchange=()=>{t=0;draw()};document.querySelector('#prev').onclick=()=>{t--;draw()};document.querySelector('#next').onclick=()=>{t++;draw()};draw();
+</script></html>
